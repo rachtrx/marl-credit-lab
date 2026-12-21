@@ -1,0 +1,9 @@
+external/
+results/
+visualisation/node_modules/
+visualisation/dist/
+__pycache__/
+*.pyc
+*.log
+.env
+.codex-runs/

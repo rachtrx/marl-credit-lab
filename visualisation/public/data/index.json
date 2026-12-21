@@ -1,0 +1,34 @@
+[
+  {
+    "id": "alice_bob_stas_ep48_seed999_greedy",
+    "title": "STAS \u00b7 checkpoint 48 \u00b7 greedy success",
+    "file": "alice_bob_stas_ep48_seed999_greedy.json",
+    "method": "STAS",
+    "steps": 14,
+    "team_return": 1.0
+  },
+  {
+    "id": "alice_bob_stas_ep48_seed999_failure",
+    "title": "STAS \u00b7 checkpoint 48 \u00b7 sampled failure",
+    "file": "alice_bob_stas_ep48_seed999_failure.json",
+    "method": "STAS",
+    "steps": 25,
+    "team_return": 0.0
+  },
+  {
+    "id": "alice_bob_tarr_ep48_seed999_greedy",
+    "title": "TAR\u00b2 \u00b7 checkpoint 48 \u00b7 greedy success",
+    "file": "alice_bob_tarr_ep48_seed999_greedy.json",
+    "method": "TAR\u00b2",
+    "steps": 14,
+    "team_return": 1.0
+  },
+  {
+    "id": "alice_bob_tarr_ep48_seed999_failure",
+    "title": "TAR\u00b2 \u00b7 checkpoint 48 \u00b7 sampled failure",
+    "file": "alice_bob_tarr_ep48_seed999_failure.json",
+    "method": "TAR\u00b2",
+    "steps": 25,
+    "team_return": 0.0
+  }
+]

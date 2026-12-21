@@ -1,0 +1,84 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=0.64in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[hidelinks]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{2pt}
+\usepackage{titlesec}
+\titleformat{\section}{\normalfont\large\bfseries}{\thesection.}{0.5em}{}
+\titlespacing*{\section}{0pt}{9pt}{4pt}
+\begin{document}
+\begin{center}
+{\fontsize{14}{17}\selectfont\bfseries Automatic Spatial-Temporal Credit Assignment in Cooperative Multi-Agent Reinforcement Learning with Sparse Terminal Rewards\par}
+\end{center}
+\vspace{-4pt}
+\section{Background and motivation}
+Multi-Agent Reinforcement Learning (MARL) is a growing field of artificial intelligence with potential applications in areas such as robotics, autonomous driving and distributed control. Some of the main challenges in MARL include non-stationarity, partial observability, credit assignment and scalability as the number of agents increases [1]. The area I wish to focus on is credit assignment in cooperative MARL, where agents share a common objective.
+
+Cooperative MARL is often formulated as a Decentralised Partially Observable Markov Decision Process (Dec-POMDP) [1]. At each timestep $t$, each of the $N$ agents receives a local observation $o_{i,t}$ and selects an action $a_{i,t}$ based on its local history. The environment transitions from state $s_t$ according to $P(s_{t+1}\mid s_t,\mathbf a_t)$, where $\mathbf a_t$ is the joint action, and returns a shared reward $r_t$. During centralised training, information from other agents and the global state may be used, even though each agent only has access to its local information during execution. The agents aim to maximise the expected team return,
+\[
+J(\boldsymbol\pi)=\mathbb E_{\tau\sim\boldsymbol\pi}\left[\sum_{t=0}^{T-1}\gamma^t r_t\right].
+\]
+Here, $T$ is the episode length, $\gamma$ is the discount factor, $\tau$ is a trajectory and $\boldsymbol\pi$ denotes the joint policy. In a sparse terminal-reward setting, $r_t=0$ before the final timestep, and the team only receives feedback at the end of the episode. This makes it difficult to determine which agents and which earlier actions contributed to the outcome. Common ways to tackle this include curriculum learning and manually designing intermediate rewards. The latter requires domain knowledge and may encourage behaviour that is not aligned with the original objective.
+
+The aim of my project is to explore automatic agent-temporal credit assignment in sparse-reward environments, so that agents can learn more effectively without having to manually define intermediate rewards for each task. In particular, I am interested in whether the shared reward can be used to learn a more informative reward signal for each agent at each timestep. I would eventually like to evaluate the method in Google Research Football (GRF) and the newly released Saga Online environment [2], while contributing towards establishing Saga Online as a benchmark for sparse-reward cooperative MARL.
+
+\section{Related work and research gap}
+A well-established approach to credit assignment is value function decomposition, such as VDN and QMIX. VDN represents the joint action-value function as the sum of individual agent utilities, while QMIX uses a monotonic mixing network. Both are value-based methods that allow agents to select actions individually while learning towards a common objective. These methods differ from reward redistribution, which aims to provide more informative rewards across agents and time. In particular, even if the joint value can be decomposed, there is still the problem of learning from rewards that are only given at the end of an episode.
+
+Some of the papers that are most closely related to my project are AREL [3], STAS [4] and TAR$^2$ [5]. AREL uses attention to learn relationships across agents and timesteps, allowing an episodic team reward to be redistributed over time. STAS takes this further by using temporal attention to identify relevant timesteps and approximate Shapley values to estimate how much each agent contributed. The Shapley value considers the contribution of an agent relative to different groups of agents, which is particularly relevant when the usefulness of an action depends on the actions of its teammates.
+
+TAR$^2$ separates the process of learning contribution scores from the process of distributing the actual episodic reward. It also uses information from the final state and an inverse dynamics model to help learn these scores. By normalising the learned scores, the method enforces return equivalence by construction. The authors relate this to potential-based reward shaping to preserve the original optimal policy. This is important as the goal is to make learning easier, rather than change what the agents are trying to achieve.
+
+One issue I am particularly interested in is how these methods learn from failed trajectories. For example, in football, a team that coordinates well but misses a shot may receive the same zero reward as a team that fails to create a chance at all. It would be useful if the agents could still learn from the good decisions made in the first trajectory, without being told what constitutes good football.
+
+In TAR$^2$, the redistributed rewards are obtained by multiplying the terminal reward $R(\tau)$ by normalised temporal and agent weights:
+\[
+\hat r_{i,t}=w_t^{\mathrm{temp}}w_{i,t}^{\mathrm{agent}}R(\tau).
+\]
+When the terminal reward is zero, all redistributed rewards are therefore zero, even if the underlying contribution scores differ. This does not mean that failed trajectories are ignored during training, but the redistributed rewards themselves cannot distinguish the contributions. In STAS, several different allocations of credit can reconstruct the same terminal return. It is therefore worth investigating how well these methods assign credit when the final outcome alone provides little information about individual actions. This may become more significant in environments where successful trajectories are rarely encountered during the early stages of training. However, I do not yet know how much of the difficulty is due to the redistribution mechanism itself, as opposed to exploration or the underlying MARL algorithm. I would like to investigate this experimentally.
+
+\section{Proposed research direction and methodology}
+\textbf{1. Understand the limitations of existing methods.} I will first try to reproduce the results of AREL, STAS and TAR$^2$ in simpler environments such as Alice and Bob and cooperative tasks in the Multi-Agent Particle Environment (MPE). Alice and Bob is particularly useful as a starting point because the effects of certain actions on the outcome are easier to understand. I would like to look beyond the reported learning curves and examine the rewards that these methods actually assign to each agent over time.
+
+In particular, I plan to collect trajectories with the same terminal reward but different intermediate behaviours. I would like to see whether the methods can assign positive credit to useful actions in a failed episode, and negative credit to detrimental actions in an otherwise successful one. Where possible, I can change an action in the simulator and observe how the expected outcome changes, to get a better idea of whether the assigned credit is reasonable. I may also vary the delay of the reward and the number of agents to understand when the existing methods start to struggle. Any knowledge of intermediate objectives used for these tests would be for evaluation only, rather than being given to the agents as rewards.
+
+\textbf{2. Explore ways of improving credit assignment.} Based on these findings, one direction I would like to explore is learning from similarities between trajectories. GP-LRR [6], for example, models the reward function in single-agent RL using a Gaussian process, where covariance between different state-action pairs is determined by a kernel. This allows information to be shared across experiences instead of treating their rewards independently. I would like to investigate whether similar statistical ideas could help agents learn from useful actions that occur in failed trajectories, by comparing them with actions taken in similar situations in other episodes. This could involve learning a representation of the states and actions, without necessarily using a Gaussian process itself.
+
+Another direction is to explore causal credit assignment. CAST [7] uses a causal model to recover rewards across agents and time, and allows the team reward at each timestep to be a nonlinear mixture of individual rewards. MACCA [8] focuses on recovering individual rewards in offline MARL, by learning which state and action variables are relevant to each agent's reward. These papers are interesting to me because they introduce structure to the reward learning problem rather than relying solely on predicting the final return.
+
+Counterfactual Shapley Credit Assignment [9] considers alternative actions to distinguish the contribution of decisions from environmental randomness. Interventional Reward Response [10] investigates causal credit assignment in cooperative MARL under partial observability. Rather than relying solely on statistical associations between agents' actions and team rewards, it uses proximal causal inference to estimate the effect of individual agents' actions on the team outcome, providing a more causally informed signal for policy optimisation. I am interested in whether some of these ideas, possibly using causal graphs, counterfactual comparisons or simpler statistical models that account for relevant state variables, can help improve reward redistribution. At this stage I do not intend to commit to a particular architecture or prove causal identification, as the choice of method will depend on the initial experiments.
+
+Another challenge in sparse-reward environments is exploration, as agents may need to perform a long sequence of coordinated actions before receiving meaningful feedback. If successful trajectories are rarely encountered, the reward model may also have insufficient information to learn which individual actions contribute towards the team objective. MARDKT [11] uses local and global rewards alongside curiosity-based signals to encourage exploration, while ATLAS [12] uses reward-prediction discrepancies and controlled temporal shaping to address unreliable synthetic rewards. I may consider ideas from these methods if exploration or training instability turns out to be a major issue, but I would first like to understand the credit assignment problem separately.
+
+\textbf{3. Test in more complex environments.} Once I have a working method, I intend to compare it with the existing reward redistribution methods and a MARL baseline such as MAPPO trained directly on sparse rewards. I plan to use the same environmental rewards and interaction budgets where possible, and compare the final task success rate, how quickly the agents learn, and the consistency of results across different random seeds. I would also like to repeat the analysis of failed trajectories to see whether improvements in reward assignment actually lead to better policy learning.
+
+I will then move on to selected SMAC scenarios before evaluating the method in Google Research Football (GRF) and Saga Online. TAR$^2$ already evaluates GRF academy tasks such as Pass and Shoot, but a full 5v5 game introduces a longer horizon and more opportunities for different agents' actions to affect the eventual outcome. I am interested in whether the method can scale to these more complex tasks, although full-game football would be an extension depending on the available time and computational resources.
+
+Saga Online [2] is a newly released multiplayer action-RPG with configurable rewards and observations, different character abilities and rounds lasting up to 1,500 decisions by default. This makes it particularly interesting for long-term credit assignment, as decisions such as learning abilities and purchasing equipment may only affect the outcome much later. I would like to investigate whether the proposed method can identify useful individual actions without explicitly rewarding behaviours such as dealing damage or supporting teammates. I also intend to explore more complex game modes, such as Capture the Flag, to evaluate how well the method scales when agents are required to coordinate their actions over longer periods of time.
+
+I would also like to contribute towards establishing Saga Online as a benchmark by setting up reproducible sparse-reward tasks, collecting successful and failed trajectories and obtaining baseline results for existing methods. Its deterministic simulation and replays may be useful for analysing credit in failed trajectories. These tasks, data and results could serve as a starting point for future research using the environment.
+
+\section{Expected outcome}
+The minimum deliverable is to develop and evaluate a method that improves learning from trajectories with identical terminal rewards, especially failed trajectories, without manually designing intermediate rewards. The aim is not necessarily to recover the true underlying reward function, but to find credit signals that are useful for training while keeping the original team objective. This assumes that some informative variation in outcomes is available during training, as it is not generally possible to know which behaviours contribute to success if every episode receives the same reward. A further aim is to evaluate the method in GRF and Saga Online, and contribute sparse-reward benchmark tasks and baseline results for the latter. Depending on the initial findings and time available, the research may be extended to investigate formal causal identification and evaluate the proposed method in larger scenarios.
+
+\vspace{2pt}
+{\small\textbf{References}\par
+\footnotesize
+\setlength{\parskip}{1pt}
+[1] Albrecht, Christianos and Sch\"afer. \textit{Multi-Agent Reinforcement Learning: Foundations and Modern Approaches}. MIT Press, 2024. \href{https://www.marl-book.com/}{Book website}.\par
+[2] Albrecht. \href{https://github.com/ntu-agents/pysaga}{Saga Online and pySaga: a multi-agent reinforcement learning environment}. Software, 2026.\par
+[3] Xiao et al. \href{https://arxiv.org/abs/2201.04612}{Agent-Temporal Attention for Reward Redistribution in Episodic Multi-Agent Reinforcement Learning}. AAMAS, 2022.\par
+[4] Chen et al. \href{https://arxiv.org/abs/2304.07520}{STAS: Spatial-Temporal Return Decomposition for Multi-agent Reinforcement Learning}. AAAI, 2024.\par
+[5] Kapoor et al. \href{https://arxiv.org/abs/2502.04864v2}{Redistributing Rewards Across Time and Agents for Multi-Agent Reinforcement Learning}. arXiv, 2025.\par
+[6] Xiao and Yu. \href{https://ojs.aaai.org/index.php/AAAI/article/view/39921}{Reward Redistribution via Gaussian Process Likelihood Estimation}. AAAI, 2026.\par
+[7] Zhang et al. \href{https://rlj.org/papers/zhang2026a}{A Causality-Inspired Spatial-Temporal Return Decomposition Approach for Multi-Agent Reinforcement Learning}. RLJ, 2026.\par
+[8] Wang et al. \href{https://arxiv.org/abs/2312.03644}{MACCA: Offline Multi-agent Reinforcement Learning with Causal Credit Assignment}. TMLR, 2025.\par
+[9] Li et al. \href{https://rlj.org/papers/li2026counterfactual}{Counterfactual Shapley Credit Assignment}. RLJ, 2026.\par
+[10] Joo et al. \href{https://mhha.netlify.app/publication/neurips26/}{Rethinking Credit Assignment in Cooperative MARL via Interventional Reward Response}. NeurIPS, 2026.\par
+[11] Wei et al. \href{https://ieeexplore.ieee.org/abstract/document/11206381}{A Cooperative Multiagent Reinforcement Learning Method Based on Reward Decomposition for Scalable Agent Environments}. IEEE TCDS, 2026.\par
+[12] Yang et al. \href{https://ssrn.com/abstract=7065319}{ATLAS: Aggregate Discrepancy-Constrained Temporal Shaping for Cooperative Multi-Agent Reinforcement Learning}. SSRN preprint, 2026.\par
+}
+\end{document}
