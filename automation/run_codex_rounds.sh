@@ -3,7 +3,7 @@ set -euo pipefail
 
 repo_root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
 codex_bin=${CODEX_BIN:-/home/rachmiel/.local/bin/codex}
-max_rounds=${MAX_ROUNDS:-4}
+max_rounds=${MAX_ROUNDS:-7}
 pause_seconds=${PAUSE_SECONDS:-3600}
 initial_pause_seconds=${INITIAL_PAUSE_SECONDS:-0}
 log_root="$repo_root/.codex-runs"

@@ -11,7 +11,7 @@
 
 ## Next small steps
 
-- [ ] Specify the shared episode and credit interface for `[batch, time, agent, feature]` inputs and `[batch, time, agent]` outputs, with masks, team-only credit, axis names, and a tiny shape example. Trace one Alice and Bob trajectory through the existing environment, buffer, reward model, and PPO update. Record the intended files and one focused contract check before changing an experiment. This is the first task for the delayed Codex round.
+- [ ] Specify the shared episode and credit interface for `[batch, time, agent, feature]` inputs and `[batch, time, agent]` outputs, with masks, team-only credit, axis names, and a tiny shape example. Trace one Alice and Bob trajectory through the existing environment, buffer, reward model, and PPO update. Record the intended files and one focused contract check before changing an experiment. This is the first task for the delayed Codex rounds.
 - [ ] Reimplement TAR² locally from the paper, with attribution and independently written code. Review its layers, loss, normalization, masks, and checkpoint format with focused shape and return-equivalence checks. Connect Alice and Bob training, evaluation, and viewer export to the local module. Do not call attention weights causal credit.
 - [ ] Reimplement STAS locally from the paper, including the temporal model and approximate Shapley allocation, with attribution and independently written code. Verify tensor axes, masks, loss, training, evaluation, viewer export, and checkpoint loading. Document any differences from the paper.
 - [ ] Reimplement AREL locally from the paper with attribution and independently written code. Verify its agent/time credit semantics and loss, then integrate it with the shared PPO trainer. Clearly label this as a MAPPO/PPO integration rather than an original AREL trainer reproduction.
@@ -30,4 +30,4 @@ cat results/alice_bob_tarr_unassisted_seed123_20261222/status.json
 cat results/alice_bob_tarr_unassisted_seed123_20261222/verification_seed999/summary.json
 ```
 
-Training finished and its tmux session exited. See `automation/README.md` for the delayed, single-round task runner and its live status.
+Training finished and its tmux session exited. See `automation/README.md` for tonight's delayed, six-round task runner and its live status.
