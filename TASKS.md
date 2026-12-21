@@ -11,10 +11,13 @@
 
 ## Next small steps
 
-- [ ] Diagnose why the sparse run obtained occasional successes but did not retain them: inspect the replay success counts, reward-model update window, policy entropy, and checkpoint evaluations before changing exploration or reward-model settings.
-
-- [ ] Decide and test the fresh Python 3.11 environment for self-authored STAS, TAR², and AREL implementations. Keep the working Python 3.9 `marl-credit` environment intact until the new one passes focused checks. Do not upgrade it in place overnight.
-- [ ] Define one documented episode/evidence contract, then implement one credit method at a time with shape and semantic checks. Review layers and losses during implementation; label shared-PPO integrations separately from original paper training pipelines.
+- [ ] Specify the shared episode and credit interface for `[batch, time, agent, feature]` inputs and `[batch, time, agent]` outputs, with masks, team-only credit, axis names, and a tiny shape example. Trace one Alice and Bob trajectory through the existing environment, buffer, reward model, and PPO update. Record the intended files and one focused contract check before changing an experiment. This is the first task for the delayed Codex round.
+- [ ] Reimplement TAR² locally from the paper, with attribution and independently written code. Review its layers, loss, normalization, masks, and checkpoint format with focused shape and return-equivalence checks. Connect Alice and Bob training, evaluation, and viewer export to the local module. Do not call attention weights causal credit.
+- [ ] Reimplement STAS locally from the paper, including the temporal model and approximate Shapley allocation, with attribution and independently written code. Verify tensor axes, masks, loss, training, evaluation, viewer export, and checkpoint loading. Document any differences from the paper.
+- [ ] Reimplement AREL locally from the paper with attribution and independently written code. Verify its agent/time credit semantics and loss, then integrate it with the shared PPO trainer. Clearly label this as a MAPPO/PPO integration rather than an original AREL trainer reproduction.
+- [ ] Make Alice and Bob environment code and all active Alice and Bob/LBF experiment imports independent of `external/STAS` and `external/TAR2`. Remove the TAR² source-file hash dependency from run metadata. Verify a fresh checkout can run focused training, evaluation, checkpoint loading, and viewer export with those two directories absent. Only then remove the ignored source checkouts; keep their upstream URLs/revisions and attribution documented.
+- [ ] Decide and test a fresh Python 3.11 environment for the self-authored methods. Keep the working Python 3.9 `marl-credit` environment intact until focused checks pass. Do not install or upgrade packages in the delayed Codex round.
+- [ ] Diagnose why the unassisted sparse TAR² run obtained occasional successes but did not retain them: inspect replay success counts, reward-model update window, policy entropy, and checkpoint evaluations before changing exploration or reward-model settings. Repeat only after the local implementation is validated; keep historical and new results distinct.
 - [ ] Inspect one LBF trajectory and build its viewer adapter after Alice and Bob run provenance is clear.
 
 ## Morning commands
@@ -27,4 +30,4 @@ cat results/alice_bob_tarr_unassisted_seed123_20261222/status.json
 cat results/alice_bob_tarr_unassisted_seed123_20261222/verification_seed999/summary.json
 ```
 
-Training finished and its tmux session exited. The old hourly Codex automation was stopped; no autonomous task runner is active.
+Training finished and its tmux session exited. See `automation/README.md` for the delayed, single-round task runner and its live status.

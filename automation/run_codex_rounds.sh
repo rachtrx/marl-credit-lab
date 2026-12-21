@@ -5,6 +5,7 @@ repo_root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
 codex_bin=${CODEX_BIN:-/home/rachmiel/.local/bin/codex}
 max_rounds=${MAX_ROUNDS:-4}
 pause_seconds=${PAUSE_SECONDS:-3600}
+initial_pause_seconds=${INITIAL_PAUSE_SECONDS:-0}
 log_root="$repo_root/.codex-runs"
 stop_file="$repo_root/.codex-stop"
 account_user=$(id -un)
@@ -29,6 +30,10 @@ if [[ ! "$max_rounds" =~ ^[1-9][0-9]*$ ]]; then
 fi
 if [[ ! "$pause_seconds" =~ ^[0-9]+$ ]]; then
   printf 'PAUSE_SECONDS must be a nonnegative integer\n' >&2
+  exit 2
+fi
+if [[ ! "$initial_pause_seconds" =~ ^[0-9]+$ ]]; then
+  printf 'INITIAL_PAUSE_SECONDS must be a nonnegative integer\n' >&2
   exit 2
 fi
 if [[ ! -x "$codex_bin" ]]; then
@@ -63,6 +68,13 @@ stop_runner() {
 trap stop_runner INT TERM
 trap 'rm -f "$log_root/runner.pid"' EXIT
 printf 'Logs: %s\n' "$run_dir"
+if ((initial_pause_seconds > 0)); then
+  printf 'Initial pause: %d seconds before the first SSH check.\n' "$initial_pause_seconds"
+  sleep "$initial_pause_seconds" &
+  child_pid=$!
+  wait "$child_pid"
+  child_pid=
+fi
 round=0
 while ((round < max_rounds)); do
   if [[ -e "$stop_file" ]]; then
