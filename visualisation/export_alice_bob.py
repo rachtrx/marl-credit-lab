@@ -17,7 +17,7 @@ import torch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "experiments/A_and_B"))
-from alice_bob_support import build_models, load_environment  # noqa: E402
+from alice_bob_support import build_models, load_environment, resolve_environment_source  # noqa: E402
 from train_online_credit import ActorCritic, assign_credit, rollout  # noqa: E402
 
 from visualisation.adapters.alice_bob import to_bundle  # noqa: E402
@@ -31,9 +31,11 @@ def read_greedy(verification_dir: Path) -> dict:
 def export_one(verification_dir: Path, include_failure: bool, max_attempts: int) -> list[dict]:
     summary = json.loads((verification_dir / "summary.json").read_text())
     checkpoint_path = Path(summary["checkpoint"])
+    if not checkpoint_path.is_file():
+        checkpoint_path = verification_dir.parent / checkpoint_path.name
     checkpoint = torch.load(checkpoint_path, map_location="cpu", weights_only=True)
     config = checkpoint["config"]
-    source = Path(config["env_source"])
+    source = resolve_environment_source(config)
     actual_hash = hashlib.sha256(source.read_bytes()).hexdigest()
     if actual_hash != config["env_sha256"] or summary["method"] != config["method"]:
         raise ValueError("checkpoint, verification summary, or environment source mismatch")

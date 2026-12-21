@@ -41,8 +41,8 @@ The exporter can be rerun from the repository root with fresh output path:
 ```bash
 conda activate marl-credit
 python -m visualisation.export_alice_bob \
-  results/alice_bob_online_stas_bootstrap_gentle_seed123/verification_seed999 \
-  results/alice_bob_online_tarr_bootstrap_gentle_seed123/verification_seed999 \
+  results/legacy_20261221/alice_bob_online_stas_bootstrap_gentle_seed123/verification_seed999 \
+  results/legacy_20261221/alice_bob_online_tarr_bootstrap_gentle_seed123/verification_seed999 \
   --output-dir /tmp/alice_bob_viewer_export
 ```
 

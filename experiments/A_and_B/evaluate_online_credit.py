@@ -12,7 +12,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from alice_bob_support import build_models, load_environment
+from alice_bob_support import build_models, load_environment, resolve_environment_source
 from train_online_credit import ActorCritic, assign_credit, rollout
 
 
@@ -64,7 +64,7 @@ def main():
     torch.set_num_threads(1)
     checkpoint = torch.load(args.checkpoint, map_location="cpu", weights_only=True)
     config = checkpoint["config"]
-    source = Path(config["env_source"])
+    source = resolve_environment_source(config)
     actual_hash = hashlib.sha256(source.read_bytes()).hexdigest()
     if actual_hash != config["env_sha256"]:
         raise ValueError("Environment source changed since training; refusing mismatched evaluation")

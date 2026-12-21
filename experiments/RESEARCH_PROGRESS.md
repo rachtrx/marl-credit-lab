@@ -331,3 +331,16 @@ greedy credit sum 0 and return 0. The evaluator scored the final checkpoint
 with its TAR² reward model because it had 515 prior updates; the policy's
 last training window had used terminal warmup credit. This is one seed and
 one environment, not a method-wide result.
+
+2026-12-22: Moved the optional Codex automation runner into the new repo.
+It reads root `TASKS.md`, uses relative repository paths, and is paused by an
+ignored `.codex-stop`. A one-round paused-mode check exited before invoking
+Codex. The old hourly tmux runner was stopped; no automation is running.
+Updated the ignored STAS, TAR² and LBF checkouts' Git remotes to their
+public upstream URLs. They have no symlinks or Git object alternates pointing
+to the old checkout. Current training and viewer code has no old-repo path
+imports. The historical replay exporter and checkpoint evaluator now fall
+back to the new repo's pinned source/checkpoint paths when old recorded
+paths are absent. Verified the fallback by exporting an existing TAR² greedy
+episode from a test summary with a deliberately missing old checkpoint path.
+No result files were modified and the old checkout was not deleted.

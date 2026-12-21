@@ -55,6 +55,17 @@ def load_environment(source: Path):
     return module.Alice_and_Bob
 
 
+def resolve_environment_source(config: dict) -> Path:
+    """Use the recorded environment, or the pinned local STAS checkout after migration."""
+    recorded = Path(config["env_source"])
+    if recorded.is_file():
+        return recorded
+    fallback = STAS_ROOT / "envs/alice_and_bob/alice_and_bob.py"
+    if fallback.is_file():
+        return fallback
+    raise FileNotFoundError(f"Alice and Bob environment not found: {recorded} or {fallback}")
+
+
 def as_arrays(episodes, max_steps):
     count = len(episodes)
     obs = np.zeros((count, max_steps, 2, 19), dtype=np.float32)
