@@ -269,3 +269,44 @@ from `visualisation/`, which passed. After refreshing, the user confirmed
 the repeated drag no longer blanks the page. The exact browser exception was
 not captured, so the table auto-scroll is the likely cause rather than a
 proven stack trace. No training or result data was changed.
+
+2026-12-22: New-repository TAR² environment and training check at Git HEAD
+`a47205264b254692dca8d133d17391ea0904c713`, clean working tree at
+launch. `marl-credit` is Python 3.9.25 with torch 2.8.0+cu128. The Alice and
+Bob trainer explicitly constructs models and tensors on CPU;
+`CUDA_VISIBLE_DEVICES=0` does not make it a GPU run. GPU 0 was an RTX 4090
+with 24,564 MiB total and 21,046 MiB used at the preflight check, so no
+claim of under-4-GB GPU headroom is made. `pip check` reported
+`opencv-python 5.0.0.93` requiring NumPy >=2 while NumPy is 1.26.4. No
+packages were changed.
+
+Focused smoke command (run from new repository root):
+`env CUDA_VISIBLE_DEVICES=0 MPLCONFIGDIR=/tmp/marl-credit-mpl XDG_CACHE_HOME=/tmp/marl-credit-cache /home/rachmiel/miniconda3/envs/marl-credit/bin/python experiments/A_and_B/train_online_credit.py --method tarr --output-dir /tmp/alice_bob_tarr_migration_smoke_20261222 --seed 123 --max-episodes 16 --episodes-per-update 16 --eval-every 16 --eval-episodes 10 --reward-min-successes 1 --bootstrap-reward-episodes 4 --reward-updates 1`.
+Observed: exit 0, 16 episodes, one TAR² reward-model update, credit
+reconstruction MAE 0, sampled success 0/10. Peak process RSS was 791,000 KB.
+This small run verified the pipeline only.
+
+Bounded bootstrap-assisted run command:
+`env CUDA_VISIBLE_DEVICES=0 MPLCONFIGDIR=/tmp/marl-credit-mpl XDG_CACHE_HOME=/tmp/marl-credit-cache /home/rachmiel/miniconda3/envs/marl-credit/bin/python experiments/A_and_B/train_online_credit.py --method tarr --output-dir results/alice_bob_tarr_migration_gentle_seed123 --seed 123 --max-episodes 160 --episodes-per-update 16 --ppo-epochs 1 --policy-lr 3e-5 --eval-every 16 --eval-episodes 100 --stop-success-rate 1.0 --stop-patience 3 --bootstrap-expert-steps 1000 --bootstrap-reward-episodes 64 --reward-min-successes 10`.
+Observed: exit 0, stopped at 144 episodes after three consecutive 100%
+sampled evaluations; 45 TAR² reward-model updates, greedy success 1.
+Environment reward was terminal 1 on treasure and 0 otherwise, with native
+wall penalties excluded. The scripted actor and reward-model bootstrap
+confound any claim of unassisted sparse-reward learning. Outputs are in the
+new `results/` directory and are ignored by Git.
+
+An unassisted TAR² run was launched in detached tmux session
+`alice-bob-tarr-unassisted` with command:
+`env CUDA_VISIBLE_DEVICES=0 MPLCONFIGDIR=/tmp/marl-credit-mpl XDG_CACHE_HOME=/tmp/marl-credit-cache /home/rachmiel/miniconda3/envs/marl-credit/bin/python -u experiments/A_and_B/train_online_credit.py --method tarr --output-dir results/alice_bob_tarr_unassisted_seed123_20261222 --seed 123 --max-episodes 20000 --episodes-per-update 16 --ppo-epochs 4 --eval-every 500 --eval-episodes 100 --reward-min-successes 10 --entropy-coeff 0.01`.
+At the 2,000-episode observation, training was still active: replay had zero
+successes, reward-model updates 0, credit source `terminal_warmup`, and
+sampled evaluation success 0. The outcome after 2,000 episodes is pending;
+check `status.json`, `metrics.csv`, and
+`/tmp/alice-bob-tarr-unassisted-20261222.log` before claiming a result.
+
+Historical results from the old checkout were copied into ignored
+`results/legacy_20261221/` in the new repo. All 104 files were present and
+SHA-256 identical to the originals. The old checkout still contains
+uncommitted code and logs; do not delete it without a separate audit. The
+old hourly Codex tmux session was stopped; no autonomous task runner was
+started in the new repo.
