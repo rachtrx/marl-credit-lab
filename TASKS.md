@@ -13,7 +13,6 @@
 
 - [ ] Diagnose why the sparse run obtained occasional successes but did not retain them: inspect the replay success counts, reward-model update window, policy entropy, and checkpoint evaluations before changing exploration or reward-model settings.
 
-- [ ] Check whether the old checkout contains any remaining unique work before deleting it. The historical result copy is verified, but the old repo still has uncommitted code and logs. Keep the old checkout until that audit is done.
 - [ ] Decide and test the fresh Python 3.11 environment for self-authored STAS, TAR², and AREL implementations. Keep the working Python 3.9 `marl-credit` environment intact until the new one passes focused checks. Do not upgrade it in place overnight.
 - [ ] Define one documented episode/evidence contract, then implement one credit method at a time with shape and semantic checks. Review layers and losses during implementation; label shared-PPO integrations separately from original paper training pipelines.
 - [ ] Inspect one LBF trajectory and build its viewer adapter after Alice and Bob run provenance is clear.
