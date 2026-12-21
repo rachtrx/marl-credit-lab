@@ -310,3 +310,24 @@ SHA-256 identical to the originals. The old checkout still contains
 uncommitted code and logs; do not delete it without a separate audit. The
 old hourly Codex tmux session was stopped; no autonomous task runner was
 started in the new repo.
+
+2026-12-22: Completed the unassisted TAR² Alice and Bob run in the new repo.
+Observed `status.json`: 20,000 episodes, stop rule false, final sampled
+success rate 0, greedy success 0. `metrics.csv` has 40 evaluation windows;
+the highest sampled success rate was 0.03. TAR² reward-model updates began
+at the 12,512-episode evaluation and accumulated to 515. TAR² credit was
+used in three logged evaluation windows (12,512, 13,008, 13,504). By the
+14,000-episode evaluation, replay successes had fallen to zero and training
+returned to `terminal_warmup`; the final window also had zero successes.
+This demonstrates that the reward model did update briefly, not that it
+improved policy learning. The final checkpoint's training status does not
+show successful sparse-reward discovery.
+
+Independent final-checkpoint evaluation command (same repo root and
+`marl-credit` environment):
+`env CUDA_VISIBLE_DEVICES=0 MPLCONFIGDIR=/tmp/marl-credit-mpl XDG_CACHE_HOME=/tmp/marl-credit-cache /home/rachmiel/miniconda3/envs/marl-credit/bin/python experiments/A_and_B/evaluate_online_credit.py --checkpoint results/alice_bob_tarr_unassisted_seed123_20261222/checkpoint_ep0020000.pt --output-dir results/alice_bob_tarr_unassisted_seed123_20261222/verification_seed999 --episodes 1000 --seed 999`.
+Observed exit 0, 0/1,000 sampled successes, greedy failure at 25 steps,
+greedy credit sum 0 and return 0. The evaluator scored the final checkpoint
+with its TAR² reward model because it had 515 prior updates; the policy's
+last training window had used terminal warmup credit. This is one seed and
+one environment, not a method-wide result.
